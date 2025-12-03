@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vcflib 生物信息学初学者完全指南</title>
+    <style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f5f7fa;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: white;
+    padding: 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-radius: 8px;
+}
+
+h1 {
+    color: #2c3e50;
+    border-bottom: 3px solid #3498db;
+    padding-bottom: 10px;
+    margin: 30px 0 20px 0;
+    font-size: 2.5em;
+}
+
+h2 {
+    color: #34495e;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 8px;
+    margin: 25px 0 15px 0;
+    font-size: 2em;
+}
+
+h3 {
+    color: #2980b9;
+    margin: 20px 0 10px 0;
+    font-size: 1.5em;
+}
+
+h4 {
+    color: #16a085;
+    margin: 15px 0 10px 0;
+    font-size: 1.2em;
+}
+
+p {
+    margin: 10px 0;
+    text-align: justify;
+}
+
+code {
+    background-color: #f4f4f4;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.9em;
+    color: #e74c3c;
+}
+
+pre {
+    background-color: #2d2d2d;
+    color: #f8f8f2;
+    padding: 15px;
+    border-radius: 5px;
+    overflow-x: auto;
+    margin: 15px 0;
+    line-height: 1.4;
+}
+
+pre code {
+    background-color: transparent;
+    color: #f8f8f2;
+    padding: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+th {
+    background-color: #3498db;
+    color: white;
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+}
+
+td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #ecf0f1;
+}
+
+tr:hover {
+    background-color: #f8f9fa;
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+ul, ol {
+    margin: 10px 0 10px 30px;
+}
+
+li {
+    margin: 5px 0;
+}
+
+blockquote {
+    border-left: 4px solid #3498db;
+    padding-left: 15px;
+    margin: 15px 0;
+    color: #555;
+    font-style: italic;
+    background-color: #f9f9f9;
+    padding: 10px 15px;
+    border-radius: 4px;
+}
+
+a {
+    color: #3498db;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+    color: #2980b9;
+}
+
+hr {
+    border: none;
+    border-top: 2px solid #ecf0f1;
+    margin: 30px 0;
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 20px;
+    }
+    h1 {
+        font-size: 2em;
+    }
+    h2 {
+        font-size: 1.5em;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+<h1 id="vcflib">vcflib 生物信息学初学者完全指南</h1>
+<h2 id="_1">目录</h2>
+<ul>
+<li><a href="#简介">简介</a></li>
+<li><a href="#vcf格式基础">VCF格式基础</a></li>
+<li><a href="#安装vcflib">安装vcflib</a></li>
+<li><a href="#工具分类概览">工具分类概览</a></li>
+<li><a href="#常用工具详解">常用工具详解</a></li>
+<li><a href="#实战案例">实战案例</a></li>
+<li><a href="#最佳实践">最佳实践</a></li>
+<li><a href="#参考资源">参考资源</a></li>
+</ul>
+<hr />
+<h2 id="_2">简介</h2>
+<h3 id="vcflib_1">什么是vcflib？</h3>
+<p><strong>vcflib</strong> 是一个强大的C++库和命令行工具集，专门用于解析、操作和分析VCF（Variant Call Format，变异调用格式）文件。它是生物信息学领域处理基因组变异数据的核心工具之一。</p>
+<h3 id="_3">核心特点</h3>
+<ul>
+<li>✅ <strong>高性能</strong>：使用C++编写，处理大规模VCF文件效率高</li>
+<li>✅ <strong>丰富的工具集</strong>：包含70+个专用工具，覆盖过滤、转换、统计等各种场景</li>
+<li>✅ <strong>流式处理</strong>：支持Unix管道，可以高效组合多个工具</li>
+<li>✅ <strong>API友好</strong>：提供C++ API和Python绑定</li>
+<li>✅ <strong>活跃维护</strong>：被广泛应用于人类泛基因组参考联盟(HPRC)等重要项目</li>
+</ul>
+<h3 id="_4">适用人群</h3>
+<ul>
+<li>基因组学研究人员</li>
+<li>生物信息学分析师</li>
+<li>变异检测和注释工作者</li>
+<li>群体遗传学研究者</li>
+</ul>
+<hr />
+<h2 id="vcf">VCF格式基础</h2>
+<h3 id="vcf_1">VCF是什么？</h3>
+<p>VCF（Variant Call Format）是一种文本格式，用于存储基因组序列变异信息。它是基因组变异检测的标准输出格式。</p>
+<h3 id="vcf_2">VCF文件结构</h3>
+<p>一个典型的VCF文件包含以下部分：</p>
+<pre><code>##fileformat=VCFv4.2
+##reference=hg38
+##INFO=&lt;ID=DP,Number=1,Type=Integer,Description=&quot;Total Depth&quot;&gt;
+##FORMAT=&lt;ID=GT,Number=1,Type=String,Description=&quot;Genotype&quot;&gt;
+#CHROM  POS     ID      REF     ALT     QUAL    FILTER  INFO    FORMAT  Sample1
+chr1    100     .       A       G       30      PASS    DP=50   GT      0/1
+chr1    200     .       C       T       45      PASS    DP=60   GT      1/1
+</code></pre>
+<h3 id="vcf_3">VCF主要字段说明</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CHROM</strong></td>
+<td>染色体名称</td>
+<td>chr1, chr2, chrX</td>
+</tr>
+<tr>
+<td><strong>POS</strong></td>
+<td>变异位置（1-based）</td>
+<td>100, 1234567</td>
+</tr>
+<tr>
+<td><strong>ID</strong></td>
+<td>变异ID（通常是dbSNP ID）</td>
+<td>rs123456, .</td>
+</tr>
+<tr>
+<td><strong>REF</strong></td>
+<td>参考基因组碱基</td>
+<td>A, ATCG</td>
+</tr>
+<tr>
+<td><strong>ALT</strong></td>
+<td>替代等位基因</td>
+<td>G, T,C (多等位基因)</td>
+</tr>
+<tr>
+<td><strong>QUAL</strong></td>
+<td>质量分数</td>
+<td>30, 45.2</td>
+</tr>
+<tr>
+<td><strong>FILTER</strong></td>
+<td>过滤状态</td>
+<td>PASS, LowQual</td>
+</tr>
+<tr>
+<td><strong>INFO</strong></td>
+<td>额外信息字段</td>
+<td>DP=50;AF=0.5</td>
+</tr>
+<tr>
+<td><strong>FORMAT</strong></td>
+<td>样本格式说明</td>
+<td>GT:DP:GQ</td>
+</tr>
+<tr>
+<td><strong>Sample</strong></td>
+<td>样本基因型数据</td>
+<td>0/1:30:99</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_5">常见变异类型</h3>
+<ol>
+<li>
+<p><strong>SNP (Single Nucleotide Polymorphism)</strong><br />
+   - 单核苷酸多态性<br />
+   - 示例：<code>chr1  100  .  A  G</code></p>
+</li>
+<li>
+<p><strong>Insertion (插入)</strong><br />
+   - 示例：<code>chr1  200  .  C  CATG</code></p>
+</li>
+<li>
+<p><strong>Deletion (缺失)</strong><br />
+   - 示例：<code>chr1  300  .  ATCG  A</code></p>
+</li>
+<li>
+<p><strong>MNP (Multiple Nucleotide Polymorphism)</strong><br />
+   - 多核苷酸多态性<br />
+   - 示例：<code>chr1  400  .  AT  GC</code></p>
+</li>
+<li>
+<p><strong>Complex (复杂变异)</strong><br />
+   - 包括结构变异、倒位等</p>
+</li>
+</ol>
+<hr />
+<h2 id="vcflib_2">安装vcflib</h2>
+<h3 id="1conda">方法1：使用Conda（推荐）</h3>
+<p>Conda是最简单的安装方式，适合大多数用户：</p>
+<pre><code class="language-bash"># 安装miniconda（如果还没有）
+# 从 https://docs.conda.io/en/latest/miniconda.html 下载安装
+
+# 创建一个新的环境
+conda create -n vcflib python=3.8
+
+# 激活环境
+conda activate vcflib
+
+# 安装vcflib
+conda install -c bioconda vcflib
+</code></pre>
+<h3 id="2homebrewmacoslinux">方法2：使用Homebrew（macOS和Linux）</h3>
+<pre><code class="language-bash"># 安装Homebrew（如果还没有）
+# 访问 https://brew.sh/
+
+# 安装vcflib
+brew install brewsci/bio/vcflib
+</code></pre>
+<h3 id="3aptdebianubuntu">方法3：使用apt（Debian/Ubuntu）</h3>
+<pre><code class="language-bash">sudo apt-get update
+sudo apt-get install libvcflib-tools libvcflib-dev
+</code></pre>
+<h3 id="4">方法4：从源码编译</h3>
+<pre><code class="language-bash"># 克隆仓库（递归克隆子模块）
+git clone --recursive https://github.com/vcflib/vcflib.git
+cd vcflib
+
+# 创建构建目录
+mkdir -p build &amp;&amp; cd build
+
+# 配置cmake
+cmake -DCMAKE_BUILD_TYPE=Release -DZIG=OFF -DOPENMP=OFF ..
+
+# 编译
+cmake --build .
+
+# 安装
+sudo cmake --install .
+</code></pre>
+<h3 id="_6">验证安装</h3>
+<pre><code class="language-bash"># 检查vcffilter是否可用
+vcffilter --help
+
+# 检查vcfstats是否可用
+vcfstats --help
+</code></pre>
+<hr />
+<h2 id="_7">工具分类概览</h2>
+<p>vcflib包含70多个工具，按功能分为以下几类：</p>
+<h3 id="1-filter">1. 过滤工具 (Filter)</h3>
+<p>用于根据各种条件过滤VCF记录。</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>vcffilter</strong></td>
+<td>根据INFO或FORMAT字段过滤变异</td>
+</tr>
+<tr>
+<td><strong>vcfuniq</strong></td>
+<td>移除重复的变异记录</td>
+</tr>
+<tr>
+<td><strong>vcfuniqalleles</strong></td>
+<td>移除重复的等位基因</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-metrics">2. 指标工具 (Metrics)</h3>
+<p>计算VCF文件的各种质量指标。</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>vcfstats</strong></td>
+<td>输出VCF文件的统计信息</td>
+</tr>
+<tr>
+<td><strong>vcfcheck</strong></td>
+<td>验证VCF记录与参考基因组的一致性</td>
+</tr>
+<tr>
+<td><strong>vcfdistance</strong></td>
+<td>计算到最近变异的距离</td>
+</tr>
+<tr>
+<td><strong>vcfentropy</strong></td>
+<td>计算侧翼序列的Shannon熵</td>
+</tr>
+<tr>
+<td><strong>vcfhethomratio</strong></td>
+<td>计算杂合/纯合比率</td>
+</tr>
+<tr>
+<td><strong>vcfhetcount</strong></td>
+<td>计算杂合等位基因数量</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3-transformation">3. 转换工具 (Transformation)</h3>
+<p>转换VCF文件的格式或结构。</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>vcf2tsv</strong></td>
+<td>将VCF转换为制表符分隔的表格格式</td>
+</tr>
+<tr>
+<td><strong>vcf2fasta</strong></td>
+<td>从VCF生成FASTA序列</td>
+</tr>
+<tr>
+<td><strong>vcfintersect</strong></td>
+<td>VCF文件的交集、并集操作</td>
+</tr>
+<tr>
+<td><strong>vcfcombine</strong></td>
+<td>合并多个VCF文件</td>
+</tr>
+<tr>
+<td><strong>vcfcat</strong></td>
+<td>连接VCF文件</td>
+</tr>
+<tr>
+<td><strong>vcfwave</strong></td>
+<td>使用WFA算法重新比对复杂等位基因</td>
+</tr>
+<tr>
+<td><strong>vcfcreatemulti</strong></td>
+<td>合并重叠的等位基因为多等位基因记录</td>
+</tr>
+<tr>
+<td><strong>vcfleftalign</strong></td>
+<td>左对齐indel</td>
+</tr>
+<tr>
+<td><strong>vcfbreakmulti</strong></td>
+<td>将多等位基因记录拆分为多行</td>
+</tr>
+<tr>
+<td><strong>vcfkeepsamples</strong></td>
+<td>保留指定样本</td>
+</tr>
+<tr>
+<td><strong>vcfremovesamples</strong></td>
+<td>移除指定样本</td>
+</tr>
+</tbody>
+</table>
+<h3 id="4-statistics">4. 统计工具 (Statistics)</h3>
+<p>群体遗传学统计和分析。</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>wcFst</strong></td>
+<td>计算Weir &amp; Cockerham's Fst</td>
+</tr>
+<tr>
+<td><strong>pFst</strong></td>
+<td>计算概率Fst</td>
+</tr>
+<tr>
+<td><strong>bFst</strong></td>
+<td>计算贝叶斯Fst</td>
+</tr>
+<tr>
+<td><strong>iHS</strong></td>
+<td>计算积分单倍型分数</td>
+</tr>
+<tr>
+<td><strong>popStats</strong></td>
+<td>计算群体遗传统计量</td>
+</tr>
+<tr>
+<td><strong>sequenceDiversity</strong></td>
+<td>计算序列多样性(pi和eHH)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="5-genotype">5. 基因型工具 (Genotype)</h3>
+<p>处理和分析基因型信息。</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>vcfgenotypes</strong></td>
+<td>输出人类可读的基因型</td>
+</tr>
+<tr>
+<td><strong>vcfglxgt</strong></td>
+<td>使用最大似然基因型</td>
+</tr>
+<tr>
+<td><strong>vcfgeno2alleles</strong></td>
+<td>将基因型索引转换为字面等位基因</td>
+</tr>
+<tr>
+<td><strong>vcfgeno2haplo</strong></td>
+<td>将基因型转换为单倍型</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_8">常用工具详解</h2>
+<h3 id="1-vcffilter-">1. vcffilter - 变异过滤</h3>
+<p><strong>vcffilter</strong> 是最常用的工具之一，用于根据各种条件过滤VCF文件。</p>
+<h4 id="_9">基本语法</h4>
+<pre><code class="language-bash">vcffilter [选项] &lt;vcf文件&gt;
+</code></pre>
+<h4 id="_10">常用参数</h4>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-f, --info-filter</code></td>
+<td>基于INFO字段过滤</td>
+</tr>
+<tr>
+<td><code>-g, --genotype-filter</code></td>
+<td>基于基因型字段过滤</td>
+</tr>
+<tr>
+<td><code>-s, --filter-sites</code></td>
+<td>过滤整个记录，而不仅是等位基因</td>
+</tr>
+<tr>
+<td><code>-v, --invert</code></td>
+<td>反转过滤条件</td>
+</tr>
+<tr>
+<td><code>-o, --or</code></td>
+<td>使用逻辑OR组合多个过滤条件</td>
+</tr>
+<tr>
+<td><code>-r, --region</code></td>
+<td>指定基因组区域</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_11">过滤操作符</h4>
+<ul>
+<li><code>=</code> 等于</li>
+<li><code>!</code> 不等于</li>
+<li><code>&lt;</code> 小于</li>
+<li><code>&gt;</code> 大于</li>
+<li><code>|</code> 或</li>
+<li><code>&amp;</code> 且</li>
+</ul>
+<h4 id="_12">使用场景和示例</h4>
+<p><strong>场景1：过滤低质量变异</strong></p>
+<pre><code class="language-bash"># 保留QUAL &gt; 30的变异
+vcffilter -f &quot;QUAL &gt; 30&quot; input.vcf &gt; filtered.vcf
+
+# 保留深度 &gt; 10的变异
+vcffilter -f &quot;DP &gt; 10&quot; input.vcf &gt; filtered.vcf
+</code></pre>
+<p><strong>场景2：过滤等位基因频率</strong></p>
+<pre><code class="language-bash"># 保留常见变异（AF &gt; 0.05）
+vcffilter -f &quot;AF &gt; 0.05&quot; input.vcf &gt; common_variants.vcf
+
+# 保留稀有变异（AF &lt; 0.01）
+vcffilter -f &quot;AF &lt; 0.01&quot; input.vcf &gt; rare_variants.vcf
+</code></pre>
+<p><strong>场景3：组合多个过滤条件</strong></p>
+<pre><code class="language-bash"># 同时满足多个条件（AND）
+vcffilter -f &quot;QUAL &gt; 30&quot; -f &quot;DP &gt; 10&quot; input.vcf &gt; filtered.vcf
+
+# 满足任一条件（OR）
+vcffilter -o -f &quot;QUAL &gt; 30&quot; -f &quot;DP &gt; 50&quot; input.vcf &gt; filtered.vcf
+</code></pre>
+<p><strong>场景4：基因型过滤</strong></p>
+<pre><code class="language-bash"># 保留纯合突变（GT = 1/1 或 1|1）
+vcffilter -g &quot;GT = 1|1&quot; input.vcf &gt; homozygous.vcf
+
+# 保留杂合位点（GT = 0/1）
+vcffilter -g &quot;GT = 0/1&quot; input.vcf &gt; heterozygous.vcf
+</code></pre>
+<p><strong>场景5：反向过滤</strong></p>
+<pre><code class="language-bash"># 移除低质量变异
+vcffilter -v -f &quot;QUAL &lt; 20&quot; input.vcf &gt; high_quality.vcf
+</code></pre>
+<hr />
+<h3 id="2-vcfstats-">2. vcfstats - 统计分析</h3>
+<p><strong>vcfstats</strong> 用于计算VCF文件的各种统计信息。</p>
+<h4 id="_13">基本语法</h4>
+<pre><code class="language-bash">vcfstats [选项] &lt;vcf文件&gt;
+</code></pre>
+<h4 id="_14">常用参数</h4>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-r, --region</code></td>
+<td>指定统计的区域</td>
+</tr>
+<tr>
+<td><code>-a, --add-info</code></td>
+<td>将统计信息添加到VCF的INFO字段</td>
+</tr>
+<tr>
+<td><code>-t, --add-type</code></td>
+<td>仅添加变异类型信息</td>
+</tr>
+<tr>
+<td><code>-l, --no-length-frequency</code></td>
+<td>不输出长度频率谱</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_15">输出信息</h4>
+<p>vcfstats会输出以下统计信息：</p>
+<ul>
+<li>总变异数</li>
+<li>SNP数量</li>
+<li>Indel数量</li>
+<li>MNP数量</li>
+<li>复杂变异数量</li>
+<li>Ti/Tv比率（转换/颠换比率）</li>
+<li>Indel长度分布</li>
+</ul>
+<h4 id="_16">使用场景和示例</h4>
+<p><strong>场景1：快速查看VCF统计信息</strong></p>
+<pre><code class="language-bash">vcfstats input.vcf
+</code></pre>
+<p>输出示例：</p>
+<pre><code>Total number of variants: 10000
+SNPs: 8500
+Indels: 1200
+MNPs: 200
+Complex: 100
+Ts/Tv ratio: 2.1
+</code></pre>
+<p><strong>场景2：添加变异类型到VCF</strong></p>
+<pre><code class="language-bash"># 在INFO字段中添加type=snp等标签
+vcfstats -t input.vcf &gt; annotated.vcf
+</code></pre>
+<p><strong>场景3：特定区域统计</strong></p>
+<pre><code class="language-bash"># 统计chr1:1000000-2000000区域
+vcfstats -r chr1:1000000-2000000 input.vcf.gz
+</code></pre>
+<hr />
+<h3 id="3-vcfintersect-">3. vcfintersect - 集合运算</h3>
+<p><strong>vcfintersect</strong> 用于VCF文件的交集、并集和差集操作。</p>
+<h4 id="_17">基本语法</h4>
+<pre><code class="language-bash">vcfintersect [选项] [vcf文件]
+</code></pre>
+<h4 id="_18">常用参数</h4>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-b, --bed</code></td>
+<td>使用BED文件定义区域</td>
+</tr>
+<tr>
+<td><code>-i, --intersect-vcf</code></td>
+<td>计算与另一个VCF的交集</td>
+</tr>
+<tr>
+<td><code>-u, --union-vcf</code></td>
+<td>计算与另一个VCF的并集</td>
+</tr>
+<tr>
+<td><code>-v, --invert</code></td>
+<td>反向选择（差集）</td>
+</tr>
+<tr>
+<td><code>-r, --reference</code></td>
+<td>参考基因组（与-i和-u一起使用）</td>
+</tr>
+<tr>
+<td><code>-w, --window-size</code></td>
+<td>比较窗口大小（默认30bp）</td>
+</tr>
+<tr>
+<td><code>-t, --tag</code></td>
+<td>给匹配记录添加标签</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_19">使用场景和示例</h4>
+<p><strong>场景1：提取特定区域的变异</strong></p>
+<pre><code class="language-bash"># 使用BED文件定义目标区域
+vcfintersect -b targets.bed input.vcf &gt; target_variants.vcf
+</code></pre>
+<p><strong>场景2：比较两个VCF文件（交集）</strong></p>
+<pre><code class="language-bash"># 找出同时在两个VCF中的变异
+vcfintersect -i file2.vcf -r reference.fa file1.vcf &gt; intersection.vcf
+</code></pre>
+<p><strong>场景3：找出差异变异（差集）</strong></p>
+<pre><code class="language-bash"># 找出在file1中但不在file2中的变异
+vcfintersect -v -i file2.vcf -r reference.fa file1.vcf &gt; unique_to_file1.vcf
+</code></pre>
+<p><strong>场景4：标记重叠变异</strong></p>
+<pre><code class="language-bash"># 给与file2重叠的变异添加标签
+vcfintersect -t OVERLAPS -i file2.vcf -r reference.fa file1.vcf &gt; tagged.vcf
+</code></pre>
+<hr />
+<h3 id="4-vcfwave-">4. vcfwave - 复杂变异简化</h3>
+<p><strong>vcfwave</strong> 是vcflib的明星工具，使用wavefront算法重新比对复杂等位基因，简化VCF表示。</p>
+<h4 id="_20">核心功能</h4>
+<ul>
+<li>使用BiWFA（双向波前算法）重新比对REF和ALT序列</li>
+<li>将复杂的重叠等位基因分解为更简单的原始等位基因</li>
+<li>处理插入、缺失、倒位和嵌套序列</li>
+<li>特别适用于长读段测序和泛基因组分析</li>
+</ul>
+<h4 id="_21">基本语法</h4>
+<pre><code class="language-bash">vcfwave [选项] [vcf文件]
+</code></pre>
+<h4 id="_22">常用参数</h4>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-p, --wf-params</code></td>
+<td>WFA参数（默认：0,19,39,3,81,1）</td>
+</tr>
+<tr>
+<td><code>-f, --tag-parsed</code></td>
+<td>标记分解记录的源位置（默认：ORIGIN）</td>
+</tr>
+<tr>
+<td><code>-L, --max-length</code></td>
+<td>不处理超过此长度的REF或ALT</td>
+</tr>
+<tr>
+<td><code>-t, --threads</code></td>
+<td>使用的线程数</td>
+</tr>
+<tr>
+<td><code>--quiet</code></td>
+<td>不显示进度条</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_23">使用场景和示例</h4>
+<p><strong>场景1：简化复杂变异</strong></p>
+<pre><code class="language-bash"># 基本用法
+vcfwave input.vcf &gt; simplified.vcf
+</code></pre>
+<p><strong>场景2：设置最大长度限制</strong></p>
+<pre><code class="language-bash"># 只处理长度 &lt; 1000bp的变异
+vcfwave -L 1000 input.vcf &gt; simplified.vcf
+</code></pre>
+<p><strong>场景3：多线程处理</strong></p>
+<pre><code class="language-bash"># 使用4个线程
+vcfwave -t 4 input.vcf &gt; simplified.vcf
+</code></pre>
+<p><strong>场景4：与vcfcreatemulti配合使用（推荐工作流）</strong></p>
+<pre><code class="language-bash"># 完整的复杂变异处理流程
+vcfwave -L 10000 input.vcf | \
+  bcftools norm -m- | \
+  vcfcreatemulti &gt; final.vcf
+</code></pre>
+<h4 id="_24">实例：复杂区域简化</h4>
+<p>输入（复杂的多等位基因）：</p>
+<pre><code>chr4  10158243  .  ACCCCCACCCCCACC  ACC,AC,ACCCCCACCCCCAC,ACCCCCACC
+</code></pre>
+<p>输出（分解为多个简单记录）：</p>
+<pre><code>chr4  10158244  .  CCCCCACCCCCAC   C     # 12bp缺失
+chr4  10158244  .  CCCCCACCCCCACC  C     # 13bp缺失
+chr4  10158245  .  CCCCACCCCCACC   C     # 12bp缺失
+chr4  10158251  .  CCCCACC         C     # 6bp缺失
+chr4  10158256  .  CC              C     # 1bp缺失
+</code></pre>
+<hr />
+<h3 id="5-vcf2tsv-">5. vcf2tsv - 格式转换</h3>
+<p><strong>vcf2tsv</strong> 将VCF转换为易于处理的制表符分隔格式。</p>
+<h4 id="_25">基本语法</h4>
+<pre><code class="language-bash">vcf2tsv [-n null_string] [-g] [vcf文件]
+</code></pre>
+<h4 id="_26">常用参数</h4>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-n</code></td>
+<td>用于替换空值的字符串</td>
+</tr>
+<tr>
+<td><code>-g</code></td>
+<td>输出每个样本一行，包含基因型信息</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_27">使用场景和示例</h4>
+<p><strong>场景1：转换为表格格式（按等位基因）</strong></p>
+<pre><code class="language-bash">vcf2tsv input.vcf &gt; output.tsv
+</code></pre>
+<p><strong>场景2：转换为表格格式（按样本基因型）</strong></p>
+<pre><code class="language-bash"># 每个样本一行，包含基因型信息
+vcf2tsv -g input.vcf &gt; genotypes.tsv
+</code></pre>
+<p><strong>场景3：处理缺失值</strong></p>
+<pre><code class="language-bash"># 使用&quot;NA&quot;替换空值
+vcf2tsv -n &quot;NA&quot; input.vcf &gt; output.tsv
+</code></pre>
+<p><strong>场景4：结合其他工具进行分析</strong></p>
+<pre><code class="language-bash"># 转换后使用awk进行过滤
+vcf2tsv input.vcf | awk '$6 &gt; 30' &gt; high_quality.tsv
+</code></pre>
+<hr />
+<h3 id="6-vcfleftalign-">6. vcfleftalign - 左对齐</h3>
+<p><strong>vcfleftalign</strong> 将indel和复杂变异左对齐到最左端位置。</p>
+<h4 id="_28">为什么需要左对齐？</h4>
+<p>在重复序列区域，同一个indel可能有多种表示方式。左对齐确保所有变异使用一致的位置表示。</p>
+<p>示例：</p>
+<pre><code># 未左对齐
+ATTTTT  -&gt;  A-TTTT  (位置100)
+ATTTTT  -&gt;  AT-TTT  (位置101)
+ATTTTT  -&gt;  ATT-TT  (位置102)
+
+# 左对齐后都是
+ATTTTT  -&gt;  A-TTTT  (位置100)
+</code></pre>
+<h4 id="_29">基本语法</h4>
+<pre><code class="language-bash">vcfleftalign [选项] [vcf文件]
+</code></pre>
+<h4 id="_30">常用参数</h4>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-r, --reference</code></td>
+<td>参考基因组文件（必需）</td>
+</tr>
+<tr>
+<td><code>-w, --window</code></td>
+<td>对齐窗口大小（默认150bp）</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_31">使用场景和示例</h4>
+<p><strong>场景1：标准化VCF文件</strong></p>
+<pre><code class="language-bash">vcfleftalign -r reference.fa input.vcf &gt; aligned.vcf
+</code></pre>
+<p><strong>场景2：在比较前标准化</strong></p>
+<pre><code class="language-bash"># 比较两个VCF前先左对齐
+vcfleftalign -r ref.fa file1.vcf &gt; file1_aligned.vcf
+vcfleftalign -r ref.fa file2.vcf &gt; file2_aligned.vcf
+</code></pre>
+<hr />
+<h3 id="7-vcfcombine-vcf">7. vcfcombine - 合并VCF</h3>
+<p><strong>vcfcombine</strong> 将多个VCF文件按位置合并。</p>
+<h4 id="_32">基本语法</h4>
+<pre><code class="language-bash">vcfcombine [vcf文件1] [vcf文件2] ... &gt; merged.vcf
+</code></pre>
+<h4 id="_33">使用场景和示例</h4>
+<p><strong>场景1：合并多个样本</strong></p>
+<pre><code class="language-bash"># 合并3个单样本VCF
+vcfcombine sample1.vcf sample2.vcf sample3.vcf &gt; combined.vcf
+</code></pre>
+<p><strong>场景2：管道操作</strong></p>
+<pre><code class="language-bash"># 合并并过滤
+vcfcombine *.vcf | vcffilter -f &quot;QUAL &gt; 30&quot; &gt; filtered_combined.vcf
+</code></pre>
+<hr />
+<h3 id="8-vcfkeepsamples-vcfremovesamples-">8. vcfkeepsamples / vcfremovesamples - 样本管理</h3>
+<p>这两个工具用于保留或移除指定的样本。</p>
+<h4 id="_34">基本语法</h4>
+<pre><code class="language-bash">vcfkeepsamples &lt;vcf文件&gt; &lt;样本1&gt; &lt;样本2&gt; ... &gt; output.vcf
+vcfremovesamples &lt;vcf文件&gt; &lt;样本1&gt; &lt;样本2&gt; ... &gt; output.vcf
+</code></pre>
+<h4 id="_35">使用场景和示例</h4>
+<p><strong>场景1：提取特定样本</strong></p>
+<pre><code class="language-bash"># 只保留sample1和sample2
+vcfkeepsamples input.vcf sample1 sample2 &gt; subset.vcf
+</code></pre>
+<p><strong>场景2：移除对照样本</strong></p>
+<pre><code class="language-bash"># 移除正常对照样本
+vcfremovesamples input.vcf normal1 normal2 &gt; cases_only.vcf
+</code></pre>
+<p><strong>场景3：从文件读取样本列表</strong></p>
+<pre><code class="language-bash"># 创建样本列表文件
+echo &quot;sample1&quot; &gt; keep_list.txt
+echo &quot;sample2&quot; &gt;&gt; keep_list.txt
+
+# 使用xargs传递样本
+vcfkeepsamples input.vcf $(cat keep_list.txt) &gt; subset.vcf
+</code></pre>
+<hr />
+<h3 id="9">9. 群体遗传学工具</h3>
+<p>vcflib包含多个群体遗传学统计工具：</p>
+<h4 id="wcfst-fst">wcFst - Fst计算</h4>
+<p>Fst (Fixation Index) 衡量群体间遗传分化程度。</p>
+<pre><code class="language-bash">wcFst --target pop1_samples.txt --background pop2_samples.txt \
+      --file input.vcf --type PL &gt; fst.txt
+</code></pre>
+<p><strong>参数说明：</strong><br />
+- <code>--target</code>：目标群体样本列表<br />
+- <code>--background</code>：背景群体样本列表<br />
+- <code>--type</code>：使用的数据类型（PL=基因型似然，GL=基因型概率，GT=基因型）</p>
+<p><strong>输出解读：</strong><br />
+- Fst值范围：0-1<br />
+- 0：群体间无分化<br />
+- 1：群体间完全分化<br />
+- 负值：可视为0（由于抽样误差）</p>
+<h4 id="ihs-">iHS - 选择信号检测</h4>
+<p>iHS (Integrated Haplotype Score) 用于检测正选择信号。</p>
+<pre><code class="language-bash">iHS --target pop_samples.txt --file input.vcf.gz \
+    --region chr1:1000000-2000000 &gt; ihs.txt
+</code></pre>
+<p><strong>输出解读：</strong><br />
+- 极端正值：派生等位基因受选择<br />
+- 极端负值：祖先等位基因受选择<br />
+- |iHS| &gt; 2：可能的选择信号</p>
+<hr />
+<h2 id="_36">实战案例</h2>
+<h3 id="1vcf">案例1：VCF质量控制流程</h3>
+<p><strong>目标</strong>：从原始VCF中过滤出高质量变异。</p>
+<pre><code class="language-bash">#!/bin/bash
+
+# 步骤1：查看原始统计
+echo &quot;=== 原始VCF统计 ===&quot;
+vcfstats raw.vcf
+
+# 步骤2：过滤低质量变异
+vcffilter -f &quot;QUAL &gt; 30&quot; \
+          -f &quot;DP &gt; 10&quot; \
+          raw.vcf &gt; step1_filtered.vcf
+
+# 步骤3：左对齐indel
+vcfleftalign -r reference.fa \
+             step1_filtered.vcf &gt; step2_aligned.vcf
+
+# 步骤4：移除重复
+vcfuniq step2_aligned.vcf &gt; step3_unique.vcf
+
+# 步骤5：验证与参考基因组的一致性
+vcfcheck -f reference.fa step3_unique.vcf &gt; step4_checked.vcf
+
+# 步骤6：查看最终统计
+echo &quot;=== 过滤后VCF统计 ===&quot;
+vcfstats step4_checked.vcf
+
+# 步骤7：添加变异类型注释
+vcfstats -t step4_checked.vcf &gt; final.vcf
+
+echo &quot;质控完成！输出文件：final.vcf&quot;
+</code></pre>
+<hr />
+<h3 id="2">案例2：比较两个变异检测工具的结果</h3>
+<p><strong>目标</strong>：找出两个变异caller的共同变异和特异性变异。</p>
+<pre><code class="language-bash">#!/bin/bash
+
+REF=&quot;reference.fa&quot;
+CALLER1=&quot;gatk_variants.vcf&quot;
+CALLER2=&quot;freebayes_variants.vcf&quot;
+
+# 步骤1：标准化两个VCF（左对齐）
+echo &quot;标准化VCF...&quot;
+vcfleftalign -r $REF $CALLER1 &gt; caller1_aligned.vcf
+vcfleftalign -r $REF $CALLER2 &gt; caller2_aligned.vcf
+
+# 步骤2：找出共同变异（交集）
+echo &quot;计算交集...&quot;
+vcfintersect -i caller2_aligned.vcf -r $REF \
+             caller1_aligned.vcf &gt; common_variants.vcf
+
+# 步骤3：找出GATK特有的变异
+echo &quot;找出GATK特有变异...&quot;
+vcfintersect -v -i caller2_aligned.vcf -r $REF \
+             caller1_aligned.vcf &gt; gatk_unique.vcf
+
+# 步骤4：找出FreeBayes特有的变异
+echo &quot;找出FreeBayes特有变异...&quot;
+vcfintersect -v -i caller1_aligned.vcf -r $REF \
+             caller2_aligned.vcf &gt; freebayes_unique.vcf
+
+# 步骤5：统计分析
+echo &quot;&quot;
+echo &quot;=== 统计结果 ===&quot;
+echo &quot;GATK变异总数: $(grep -v '^#' $CALLER1 | wc -l)&quot;
+echo &quot;FreeBayes变异总数: $(grep -v '^#' $CALLER2 | wc -l)&quot;
+echo &quot;共同变异: $(grep -v '^#' common_variants.vcf | wc -l)&quot;
+echo &quot;GATK特有: $(grep -v '^#' gatk_unique.vcf | wc -l)&quot;
+echo &quot;FreeBayes特有: $(grep -v '^#' freebayes_unique.vcf | wc -l)&quot;
+</code></pre>
+<hr />
+<h3 id="3">案例3：提取目标区域并转换格式</h3>
+<p><strong>目标</strong>：从全基因组VCF中提取外显子区域的变异并转换为表格。</p>
+<pre><code class="language-bash">#!/bin/bash
+
+# 步骤1：准备输入文件
+GENOME_VCF=&quot;genome.vcf.gz&quot;  # 需要bgzip压缩和tabix索引
+EXON_BED=&quot;exons.bed&quot;
+
+# 步骤2：提取外显子区域的变异
+echo &quot;提取外显子变异...&quot;
+vcfintersect -b $EXON_BED $GENOME_VCF &gt; exon_variants.vcf
+
+# 步骤3：过滤质量
+echo &quot;过滤低质量变异...&quot;
+vcffilter -f &quot;QUAL &gt; 20&quot; -f &quot;DP &gt; 5&quot; \
+          exon_variants.vcf &gt; exon_filtered.vcf
+
+# 步骤4：转换为TSV格式（按等位基因）
+echo &quot;转换为表格格式...&quot;
+vcf2tsv exon_filtered.vcf &gt; exon_variants.tsv
+
+# 步骤5：转换为TSV格式（按样本基因型）
+vcf2tsv -g exon_filtered.vcf &gt; exon_genotypes.tsv
+
+# 步骤6：生成统计报告
+echo &quot;生成统计报告...&quot;
+vcfstats exon_filtered.vcf &gt; exon_stats.txt
+
+echo &quot;&quot;
+echo &quot;=== 处理完成 ===&quot;
+echo &quot;外显子变异：exon_variants.vcf&quot;
+echo &quot;过滤后变异：exon_filtered.vcf&quot;
+echo &quot;表格格式：exon_variants.tsv&quot;
+echo &quot;基因型表格：exon_genotypes.tsv&quot;
+echo &quot;统计报告：exon_stats.txt&quot;
+</code></pre>
+<hr />
+<h3 id="4_1">案例4：群体遗传学分析</h3>
+<p><strong>目标</strong>：计算两个群体间的Fst并识别分化区域。</p>
+<pre><code class="language-bash">#!/bin/bash
+
+# 步骤1：准备样本列表
+# pop1_samples.txt 包含群体1的样本名
+# pop2_samples.txt 包含群体2的样本名
+
+VCF=&quot;input.vcf.gz&quot;
+
+# 步骤2：计算Fst
+echo &quot;计算Fst...&quot;
+wcFst --target pop1_samples.txt \
+      --background pop2_samples.txt \
+      --file $VCF \
+      --type GT &gt; fst_values.txt
+
+# 步骤3：提取高分化位点（Fst &gt; 0.3）
+echo &quot;筛选高分化位点...&quot;
+awk '$5 &gt; 0.3' fst_values.txt &gt; high_fst.txt
+
+# 步骤4：统计
+echo &quot;&quot;
+echo &quot;=== Fst分析结果 ===&quot;
+echo &quot;总位点数: $(wc -l &lt; fst_values.txt)&quot;
+echo &quot;高分化位点数 (Fst&gt;0.3): $(wc -l &lt; high_fst.txt)&quot;
+echo &quot;平均Fst: $(awk '{sum+=$5} END {print sum/NR}' fst_values.txt)&quot;
+
+# 步骤5：可视化（需要R）
+cat &gt; plot_fst.R &lt;&lt; 'EOF'
+library(ggplot2)
+data &lt;- read.table(&quot;fst_values.txt&quot;, header=FALSE)
+colnames(data) &lt;- c(&quot;CHROM&quot;, &quot;POS&quot;, &quot;TARGET_AF&quot;, &quot;BG_AF&quot;, &quot;FST&quot;)
+
+pdf(&quot;fst_plot.pdf&quot;, width=10, height=6)
+ggplot(data, aes(x=POS, y=FST, color=CHROM)) +
+  geom_point(alpha=0.5) +
+  geom_hline(yintercept=0.3, linetype=&quot;dashed&quot;, color=&quot;red&quot;) +
+  theme_bw() +
+  labs(title=&quot;Fst across genome&quot;, x=&quot;Position&quot;, y=&quot;Fst&quot;)
+dev.off()
+EOF
+
+echo &quot;运行R脚本生成图表...&quot;
+Rscript plot_fst.R
+</code></pre>
+<hr />
+<h3 id="5vcfwave">案例5：处理复杂变异（使用vcfwave）</h3>
+<p><strong>目标</strong>：简化泛基因组分析中的复杂变异。</p>
+<pre><code class="language-bash">#!/bin/bash
+
+# 步骤1：使用vcfwave简化复杂变异
+echo &quot;运行vcfwave...&quot;
+vcfwave -L 10000 -t 4 complex_variants.vcf &gt; wave_output.vcf
+
+# 步骤2：使用bcftools分解多等位基因
+echo &quot;分解多等位基因...&quot;
+bcftools norm -m- wave_output.vcf &gt; normalized.vcf
+
+# 步骤3：使用vcfcreatemulti重新组合
+echo &quot;重新组合重叠等位基因...&quot;
+vcfcreatemulti normalized.vcf &gt; final_multi.vcf
+
+# 步骤4：比较前后统计
+echo &quot;&quot;
+echo &quot;=== 处理前后对比 ===&quot;
+echo &quot;原始变异数：&quot;
+vcfstats complex_variants.vcf | grep &quot;Total number&quot;
+echo &quot;&quot;
+echo &quot;处理后变异数：&quot;
+vcfstats final_multi.vcf | grep &quot;Total number&quot;
+</code></pre>
+<hr />
+<h2 id="_37">最佳实践</h2>
+<h3 id="1">1. 管道操作</h3>
+<p>vcflib工具设计用于Unix管道，可以高效组合：</p>
+<pre><code class="language-bash"># 示例：过滤、左对齐、去重一条龙
+cat input.vcf | \
+  vcffilter -f &quot;QUAL &gt; 30&quot; | \
+  vcfleftalign -r reference.fa | \
+  vcfuniq &gt; output.vcf
+</code></pre>
+<h3 id="2_1">2. 处理大文件</h3>
+<p>对于大型VCF文件：</p>
+<pre><code class="language-bash"># 使用bgzip压缩
+bgzip input.vcf
+
+# 创建tabix索引
+tabix -p vcf input.vcf.gz
+
+# 按区域处理
+vcffilter -r chr1:1000000-2000000 input.vcf.gz
+</code></pre>
+<h3 id="3_1">3. 并行处理</h3>
+<p>利用染色体分割进行并行处理：</p>
+<pre><code class="language-bash">#!/bin/bash
+
+# 对每条染色体并行处理
+for chr in {1..22} X Y; do
+  (
+    vcffilter -r chr${chr} input.vcf.gz | \
+    vcfleftalign -r reference.fa &gt; chr${chr}_filtered.vcf
+  ) &amp;
+done
+wait
+
+# 合并结果
+vcfcat chr*_filtered.vcf &gt; all_filtered.vcf
+</code></pre>
+<h3 id="4_2">4. 数据验证</h3>
+<p>处理前后都要验证：</p>
+<pre><code class="language-bash"># 处理前
+vcfcheck -f reference.fa input.vcf
+
+# 处理后
+vcfcheck -f reference.fa output.vcf
+
+# 比较统计
+vcfstats input.vcf &gt; input_stats.txt
+vcfstats output.vcf &gt; output_stats.txt
+diff input_stats.txt output_stats.txt
+</code></pre>
+<h3 id="5-vcf">5. 保留完整的VCF头信息</h3>
+<pre><code class="language-bash"># 确保保留原始注释
+vcffilter -f &quot;QUAL &gt; 30&quot; input.vcf | \
+  grep -v '^##vcflib' &gt; output.vcf
+</code></pre>
+<h3 id="6">6. 日志和可追溯性</h3>
+<pre><code class="language-bash">#!/bin/bash
+
+# 记录每一步操作
+LOG=&quot;analysis.log&quot;
+
+echo &quot;$(date): 开始分析&quot; | tee -a $LOG
+vcfstats input.vcf | tee -a $LOG
+
+echo &quot;$(date): 过滤低质量变异&quot; | tee -a $LOG
+vcffilter -f &quot;QUAL &gt; 30&quot; input.vcf &gt; filtered.vcf
+
+echo &quot;$(date): 完成&quot; | tee -a $LOG
+</code></pre>
+<h3 id="7">7. 错误处理</h3>
+<pre><code class="language-bash">#!/bin/bash
+set -e  # 遇到错误立即退出
+set -u  # 使用未定义变量时报错
+set -o pipefail  # 管道中任何命令失败都会导致整个管道失败
+
+vcffilter -f &quot;QUAL &gt; 30&quot; input.vcf &gt; output.vcf || {
+    echo &quot;错误：vcffilter失败&quot; &gt;&amp;2
+    exit 1
+}
+</code></pre>
+<h3 id="8">8. 资源管理</h3>
+<pre><code class="language-bash"># 检查输入文件是否存在
+if [ ! -f &quot;input.vcf&quot; ]; then
+    echo &quot;错误：找不到输入文件&quot;
+    exit 1
+fi
+
+# 检查磁盘空间
+SPACE=$(df -k . | tail -1 | awk '{print $4}')
+if [ $SPACE -lt 1000000 ]; then
+    echo &quot;警告：磁盘空间不足&quot;
+fi
+</code></pre>
+<hr />
+<h2 id="_38">常见问题解答</h2>
+<h3 id="q1-vcffilterbcftools-view">Q1: vcffilter和bcftools view有什么区别？</h3>
+<p><strong>A:</strong><br />
+- <strong>vcffilter</strong>: 提供更灵活的过滤表达式，可以轻松组合多个条件<br />
+- <strong>bcftools view</strong>: 功能更全面，处理速度更快，但表达式语法稍复杂</p>
+<p>推荐：<br />
+- 简单过滤 → vcffilter（语法更直观）<br />
+- 复杂操作/大文件 → bcftools（性能更好）</p>
+<h3 id="q2">Q2: 为什么要左对齐？</h3>
+<p><strong>A:</strong> 左对齐确保相同的indel在不同分析中有一致的表示，这对于：<br />
+- 比较不同caller的结果<br />
+- 数据库注释<br />
+- 合并多个VCF文件<br />
+都是必需的。</p>
+<h3 id="q3-vcfwavevcfallelicprimitives">Q3: vcfwave和vcfallelicprimitives的区别？</h3>
+<p><strong>A:</strong><br />
+- <strong>vcfallelicprimitives</strong>: 旧工具，已废弃，使用简单的启发式算法<br />
+- <strong>vcfwave</strong>: 新工具，使用WFA算法，更准确，可处理更长更复杂的序列</p>
+<p>强烈推荐使用<strong>vcfwave</strong>。</p>
+<h3 id="q4-vcf">Q4: 如何处理非常大的VCF文件？</h3>
+<p><strong>A:</strong> 建议策略：<br />
+1. 使用bgzip + tabix进行压缩和索引<br />
+2. 按染色体或区域分块处理<br />
+3. 使用多线程工具（如vcfwave -t）<br />
+4. 考虑使用bcftools配合vcflib</p>
+<pre><code class="language-bash"># 示例：分块处理
+for region in $(cat regions.bed); do
+  vcffilter -r $region huge.vcf.gz &gt; ${region}_filtered.vcf &amp;
+done
+wait
+</code></pre>
+<h3 id="q5-pythonvcflib">Q5: 如何在Python中使用vcflib？</h3>
+<p><strong>A:</strong> vcflib提供了Python绑定：</p>
+<pre><code class="language-python">import pyvcflib
+
+# 读取VCF
+vcf = pyvcflib.Variant(&quot;input.vcf&quot;)
+
+# 迭代变异
+for variant in vcf:
+    print(variant.CHROM, variant.POS, variant.REF, variant.ALT)
+</code></pre>
+<hr />
+<h2 id="_39">工具速查表</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>推荐工具</th>
+<th>示例命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>质量过滤</td>
+<td>vcffilter</td>
+<td><code>vcffilter -f "QUAL &gt; 30"</code></td>
+</tr>
+<tr>
+<td>统计信息</td>
+<td>vcfstats</td>
+<td><code>vcfstats input.vcf</code></td>
+</tr>
+<tr>
+<td>提取区域</td>
+<td>vcfintersect</td>
+<td><code>vcfintersect -b regions.bed</code></td>
+</tr>
+<tr>
+<td>格式转换</td>
+<td>vcf2tsv</td>
+<td><code>vcf2tsv input.vcf &gt; output.tsv</code></td>
+</tr>
+<tr>
+<td>左对齐</td>
+<td>vcfleftalign</td>
+<td><code>vcfleftalign -r ref.fa</code></td>
+</tr>
+<tr>
+<td>简化复杂变异</td>
+<td>vcfwave</td>
+<td><code>vcfwave -L 10000</code></td>
+</tr>
+<tr>
+<td>合并VCF</td>
+<td>vcfcombine</td>
+<td><code>vcfcombine file1.vcf file2.vcf</code></td>
+</tr>
+<tr>
+<td>样本过滤</td>
+<td>vcfkeepsamples</td>
+<td><code>vcfkeepsamples input.vcf sample1</code></td>
+</tr>
+<tr>
+<td>去重</td>
+<td>vcfuniq</td>
+<td><code>vcfuniq input.vcf</code></td>
+</tr>
+<tr>
+<td>Fst计算</td>
+<td>wcFst</td>
+<td><code>wcFst --target pop1.txt --background pop2.txt</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_40">参考资源</h2>
+<h3 id="_41">官方资源</h3>
+<ul>
+<li><strong>GitHub仓库</strong>: https://github.com/vcflib/vcflib</li>
+<li><strong>文档</strong>: https://github.com/vcflib/vcflib/tree/master/doc</li>
+<li><strong>发布说明</strong>: https://github.com/vcflib/vcflib/blob/master/RELEASE_NOTES.md</li>
+</ul>
+<h3 id="_42">相关工具</h3>
+<ul>
+<li><strong>bcftools</strong>: VCF操作的另一个强大工具集</li>
+<li><strong>VCFtools</strong>: VCF统计和过滤</li>
+<li><strong>htslib</strong>: SAM/BAM/VCF的C库</li>
+<li><strong>GATK</strong>: 包含多个VCF处理工具</li>
+<li><strong>Picard</strong>: Java VCF处理工具</li>
+</ul>
+<h3 id="_43">学习资源</h3>
+<ul>
+<li><strong>VCF规范</strong>: https://samtools.github.io/hts-specs/VCFv4.2.pdf</li>
+<li><strong>vcflib论文</strong>: Garrison et al., PLoS Computational Biology (2022)</li>
+<li>DOI: 10.1371/journal.pcbi.1009123</li>
+</ul>
+<h3 id="_44">论坛和社区</h3>
+<ul>
+<li><strong>Matrix聊天室</strong>: https://matrix.to/#/#vcflib:matrix.org</li>
+<li><strong>GitHub Issues</strong>: 报告问题和功能请求</li>
+<li><strong>Biostars</strong>: 生物信息学问答社区</li>
+</ul>
+<hr />
+<h2 id="_45">引用</h2>
+<p>如果在研究中使用了vcflib，请引用：</p>
+<pre><code>Garrison E, Kronenberg ZN, Dawson ET, Pedersen BS, Prins P (2022)
+A spectrum of free software tools for processing the VCF variant call format:
+vcflib, bio-vcf, cyvcf2, hts-nim and slivar.
+PLoS Comput Biol 18(5): e1009123.
+https://doi.org/10.1371/journal.pcbi.1009123
+</code></pre>
+<hr />
+<h2 id="_46">版本信息</h2>
+<ul>
+<li><strong>文档版本</strong>: 1.0</li>
+<li><strong>vcflib版本</strong>: 1.0.13+</li>
+<li><strong>更新日期</strong>: 2025年12月</li>
+<li><strong>作者</strong>: vcflib社区</li>
+</ul>
+<hr />
+<h2 id="_47">附录：完整工具列表</h2>
+<h3 id="3_2">过滤工具（3个）</h3>
+<ol>
+<li>vcffilter - VCF过滤</li>
+<li>vcfuniq - 移除重复记录</li>
+<li>vcfuniqalleles - 移除重复等位基因</li>
+</ol>
+<h3 id="5">指标工具（5个）</h3>
+<ol>
+<li>vcfstats - 统计信息</li>
+<li>vcfcheck - 验证VCF</li>
+<li>vcfdistance - 变异间距离</li>
+<li>vcfentropy - Shannon熵</li>
+<li>vcfhethomratio - 杂合/纯合比</li>
+<li>vcfhetcount - 杂合计数</li>
+</ol>
+<h3 id="40">转换工具（40个）</h3>
+<p>包括但不限于：<br />
+- vcf2tsv, vcf2fasta, vcf2dag<br />
+- vcfintersect, vcfcombine, vcfcat<br />
+- vcfwave, vcfcreatemulti<br />
+- vcfleftalign, vcfbreakmulti<br />
+- vcfkeepsamples, vcfremovesamples<br />
+- 等等...</p>
+<h3 id="15">统计工具（15个）</h3>
+<p>包括：<br />
+- wcFst, pFst, bFst<br />
+- iHS, popStats<br />
+- sequenceDiversity<br />
+- vcfgenotypecompare<br />
+- 等等...</p>
+<h3 id="3_3">基因型工具（3个）</h3>
+<ol>
+<li>vcfgenotypes - 输出基因型</li>
+<li>vcfglxgt - 最大似然基因型</li>
+<li>vcfgeno2alleles - 基因型转换</li>
+</ol>
+<p>完整列表请参考：https://github.com/vcflib/vcflib/tree/master/doc</p>
+<hr />
+<h2 id="_48">总结</h2>
+<p>vcflib是一个强大而灵活的VCF处理工具集，特别适合：</p>
+<p>✅ <strong>日常VCF操作</strong> - 过滤、转换、统计<br />
+✅ <strong>复杂变异分析</strong> - vcfwave处理长读段和泛基因组数据<br />
+✅ <strong>群体遗传学</strong> - Fst、iHS等统计量<br />
+✅ <strong>流程自动化</strong> - Unix管道友好，易于脚本化</p>
+<p><strong>入门建议：</strong><br />
+1. 从vcffilter和vcfstats开始<br />
+2. 学习管道操作组合多个工具<br />
+3. 逐步尝试复杂功能如vcfwave<br />
+4. 参考本指南中的实战案例</p>
+<p><strong>获取帮助：</strong><br />
+- 使用 <code>工具名 --help</code> 查看详细帮助<br />
+- 访问GitHub查看文档和示例<br />
+- 加入Matrix聊天室讨论问题</p>
+<p>祝你使用vcflib分析愉快！🧬🔬</p>
+<hr />
+<p><em>本文档由vcflib社区维护和更新。欢迎贡献和反馈！</em></p>
+    </div>
+</body>
+</html>
